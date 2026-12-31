@@ -185,6 +185,32 @@ export function CircuitCanvas({
     if (!result.ok) showReject(targetKind, result.message ?? 'Collegamento non valido.');
   }
 
+  /**
+   * Aggancia la sonda al tratto di tubo più vicino al punto di rilascio — non serve centrare
+   * esattamente il cerchietto tratteggiato, basta rilasciare vicino al tubo giusto.
+   */
+  function attachProbeAt(pieceId: string, px: number, py: number) {
+    if (!probeExerciseActive) return;
+    const piece = allPieces.find((p) => p.id === pieceId);
+    if (!piece || (piece.kind !== 'sonda-hp' && piece.kind !== 'sonda-bp')) return;
+    let bestEdgeId: string | null = null;
+    let bestFrom: ComponentKind | null = null;
+    let bestDist = Infinity;
+    for (const ev of edgeEvaluations) {
+      if (ev.status === 'pending') continue;
+      const fromNode = nodes[ev.edge.from];
+      const toNode = ev.edge.to ? nodes[ev.edge.to] : null;
+      if (!fromNode || !toNode) continue;
+      const p1 = portPoint(fromNode);
+      const p2 = inPoint(toNode);
+      const anchor = probeAnchor(p1.x, p1.y, p2.x, p2.y);
+      const d = Math.hypot(px - anchor.x, py - anchor.y);
+      if (d < bestDist) { bestDist = d; bestEdgeId = ev.edge.id; bestFrom = ev.edge.from; }
+    }
+    if (!bestEdgeId || !bestFrom) return;
+    attemptAttachProbe(pieceId, bestEdgeId, bestFrom);
+  }
+
   // --- Riposizionamento libero di un nodo ---
   function startNodeDrag(e: React.PointerEvent, kind: ComponentKind) {
     e.stopPropagation();
@@ -300,7 +326,12 @@ export function CircuitCanvas({
   function handleCanvasClick(e: React.MouseEvent) {
     if (!selectedPiece) return;
     if (selectedPiece.kind === 'tubo-hp' || selectedPiece.kind === 'tubo-bp' || selectedPiece.kind === 'fluido') return;
-    if (selectedPiece.kind === 'sonda-hp' || selectedPiece.kind === 'sonda-bp') return;
+    if (selectedPiece.kind === 'sonda-hp' || selectedPiece.kind === 'sonda-bp') {
+      const p = toCanvasPoint(e.clientX, e.clientY);
+      attachProbeAt(selectedPiece.id, p.x, p.y);
+      onPlacedSuccess();
+      return;
+    }
     if (e.target !== canvasRef.current && !(e.target as HTMLElement).classList.contains('canvas-grid')) return;
     const p = toCanvasPoint(e.clientX, e.clientY);
     const { x, y } = clampNodePos(p.x - NODE_W / 2, p.y - NODE_H / 2);
@@ -329,7 +360,10 @@ export function CircuitCanvas({
       return;
     }
     if (piece.kind === 'fluido') return;
-    if (piece.kind === 'sonda-hp' || piece.kind === 'sonda-bp') return;
+    if (piece.kind === 'sonda-hp' || piece.kind === 'sonda-bp') {
+      attachProbeAt(pieceId, p.x, p.y);
+      return;
+    }
     const { x, y } = clampNodePos(p.x - NODE_W / 2, p.y - NODE_H / 2);
     onPlaceNode(pieceId, x, y);
   }
