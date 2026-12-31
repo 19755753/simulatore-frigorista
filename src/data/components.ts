@@ -13,7 +13,9 @@ export type ComponentKind =
   | 'filtro-aspirazione'
   | 'tubo-hp'
   | 'tubo-bp'
-  | 'fluido';
+  | 'fluido'
+  | 'sonda-hp'
+  | 'sonda-bp';
 
 export interface ToolboxPiece {
   id: string;
@@ -81,6 +83,8 @@ export const COMPONENT_INFO: Record<ComponentKind, ComponentInfo> = {
   'tubo-hp': { label: 'Tubo HP', ruolo: 'linea liquido/mandata ad alta pressione', perche: 'il diametro va scelto in base alla potenza dell\'impianto' },
   'tubo-bp': { label: 'Tubo BP', ruolo: 'linea aspirazione a bassa pressione', perche: 'il diametro va scelto in base alla potenza dell\'impianto' },
   fluido: { label: 'Fluido frigorigeno', ruolo: 'il fluido che circola nell\'impianto scambiando calore', perche: 'senza fluido caricato il circuito non può funzionare' },
+  'sonda-hp': { label: 'Sonda SR (liquido)', ruolo: 'misura la temperatura reale del liquido', perche: 'va agganciata sul tubo del liquido appena uscito dal condensatore, per calcolare il sottoraffreddamento' },
+  'sonda-bp': { label: 'Sonda SC (bulbo)', ruolo: 'misura la temperatura reale del gas aspirato', perche: 'va agganciata sulla linea di aspirazione appena uscita dall\'evaporatore, per calcolare il surriscaldamento' },
 };
 
 export interface RequiredEdge {
@@ -158,6 +162,20 @@ export const FILTRO_ASPIRAZIONE_PIECE: ToolboxPiece = {
   kind: 'filtro-aspirazione',
   label: 'Filtro aspirazione (opzionale)',
   descrizioneBreve: 'Facoltativo e temporaneo: si usa sulla linea tra evaporatore e compressore, tipicamente dopo una rottura del compressore.',
+};
+
+export const SONDA_HP_PIECE: ToolboxPiece = {
+  id: 'sonda-hp',
+  kind: 'sonda-hp',
+  label: 'Sonda liquido (per SR)',
+  descrizioneBreve: 'Trascinala sul tubo del liquido appena uscito dal condensatore.',
+};
+
+export const SONDA_BP_PIECE: ToolboxPiece = {
+  id: 'sonda-bp',
+  kind: 'sonda-bp',
+  label: 'Sonda bulbo (per SC)',
+  descrizioneBreve: 'Trascinala sulla linea di aspirazione appena uscita dall\'evaporatore.',
 };
 
 export function toolboxTubesHP(): ToolboxPiece[] {

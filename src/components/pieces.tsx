@@ -222,6 +222,37 @@ export function ServiceValveSvg({ position }: { position: ValvePosition }) {
   );
 }
 
+export function ProbeSvg({ kind }: { kind: 'sonda-hp' | 'sonda-bp' }) {
+  const accent = kind === 'sonda-hp' ? HP_RED : BP_BLUE;
+  const label = kind === 'sonda-hp' ? 'Sonda SR' : 'Sonda SC';
+  return (
+    <svg viewBox="0 0 160 110" className="piece-svg" role="img" aria-label={`Sonda di temperatura (${label})`}>
+      {/* spezzone di tubo su cui si aggancia la sonda */}
+      <line x1="30" y1="34" x2="130" y2="34" stroke={METAL_DARK} strokeWidth="10" strokeLinecap="round" />
+      {/* morsetto a clip che abbraccia il tubo */}
+      <path d="M62 34 a18 18 0 1 0 36 0" fill="none" stroke={METAL} strokeWidth="5" strokeLinecap="round" />
+      <rect x="74" y="16" width="12" height="10" rx="2" fill={METAL} />
+      {/* cavo verso il display */}
+      <path d="M80 52 C 80 66, 80 66, 80 76" fill="none" stroke={COPPER_DARK} strokeWidth="3" />
+      {/* display digitale */}
+      <rect x="48" y="76" width="64" height="26" rx="4" fill={GRAPHITE} stroke={accent} strokeWidth="2.5" />
+      <text x="80" y="94" textAnchor="middle" fontSize="13" fontWeight="700" fill={accent}>°C</text>
+      <text x="80" y="20" textAnchor="middle" className="piece-label">{label}</text>
+    </svg>
+  );
+}
+
+export function ProbeMarkerSvg({ kind }: { kind: 'sonda-hp' | 'sonda-bp' }) {
+  const accent = kind === 'sonda-hp' ? HP_RED : BP_BLUE;
+  return (
+    <svg viewBox="0 0 40 40" width="30" height="30" role="img" aria-label="Sonda agganciata">
+      <path d="M8 12 a12 12 0 1 0 24 0" fill="none" stroke={METAL} strokeWidth="4" strokeLinecap="round" />
+      <path d="M20 22 L20 28" stroke={COPPER_DARK} strokeWidth="2.5" />
+      <rect x="9" y="28" width="22" height="10" rx="2.5" fill={GRAPHITE} stroke={accent} strokeWidth="2" />
+    </svg>
+  );
+}
+
 export function TubeSampleSvg({ color }: { color: 'hp' | 'bp' }) {
   const stroke = color === 'hp' ? HP_RED : BP_BLUE;
   return (

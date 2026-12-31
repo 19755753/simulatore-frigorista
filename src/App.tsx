@@ -11,6 +11,8 @@ import {
   AUX_SLOTS,
   FILTRO_ASPIRAZIONE_PIECE,
   SILENZIATORE_PIECE,
+  SONDA_BP_PIECE,
+  SONDA_HP_PIECE,
   toolboxForCompressors,
   toolboxFluids,
   toolboxTubesBP,
@@ -21,11 +23,13 @@ import { COMPRESSOR_POWER, PLANT_TYPES, diameterGuideFor, type PlantTypeId } fro
 import { TEMP_RANGE, saturationBarAssoluti } from './data/refrigerants';
 import { VALVE_SCENARIOS, randomValveScenarioIndex, type ValvePosition } from './data/serviceValveScenarios';
 import {
+  canAttachProbe,
   canAttachTube,
   canPlaceAux,
   selectedFluid,
   validateCircuit,
   type CanvasNode,
+  type DropCheck,
   type PlacedNodes,
   type PlacedPieces,
   type WireEdge,
@@ -58,6 +62,8 @@ function App() {
   const [scAnswer, setScAnswer] = useState('');
   const [srResult, setSrResult] = useState<SrScResult | null>(null);
   const [scResult, setScResult] = useState<SrScResult | null>(null);
+  const [srProbeEdgeId, setSrProbeEdgeId] = useState<string | null>(null);
+  const [scProbeEdgeId, setScProbeEdgeId] = useState<string | null>(null);
   const [valveScenarioIndex, setValveScenarioIndex] = useState(() => randomValveScenarioIndex());
   const [valvePosition, setValvePosition] = useState<ValvePosition | null>(null);
   const [valveCheckedPosition, setValveCheckedPosition] = useState<ValvePosition | null>(null);
@@ -74,7 +80,10 @@ function App() {
     ];
   }, [plantType]);
 
-  const allPieces = useMemo(() => toolboxSections.flatMap((s) => s.pieces), [toolboxSections]);
+  const allPieces = useMemo(
+    () => [...toolboxSections.flatMap((s) => s.pieces), SONDA_HP_PIECE, SONDA_BP_PIECE],
+    [toolboxSections],
+  );
   const selectedPiece = allPieces.find((p) => p.id === selectedPieceId) ?? null;
 
   const usedKinds = useMemo(
@@ -187,6 +196,17 @@ function App() {
     setScAnswer('');
     setSrResult(null);
     setScResult(null);
+    setSrProbeEdgeId(null);
+    setScProbeEdgeId(null);
+  }
+
+  function handleAttachProbe(pieceKind: 'sonda-hp' | 'sonda-bp', edgeId: string, edgeFromKind: ComponentKind): DropCheck {
+    const check = canAttachProbe(pieceKind, edgeFromKind);
+    if (check.ok) {
+      if (pieceKind === 'sonda-hp') setSrProbeEdgeId(edgeId);
+      else setScProbeEdgeId(edgeId);
+    }
+    return check;
   }
 
   function handleCheckSr() {
@@ -351,6 +371,10 @@ function App() {
               onRemoveEdge={handleRemoveEdge}
               onAttachTube={handleAttachTube}
               onPlacedSuccess={() => setSelectedPieceId(null)}
+              probeExerciseActive={showExercise}
+              srProbeEdgeId={srProbeEdgeId}
+              scProbeEdgeId={scProbeEdgeId}
+              onAttachProbe={handleAttachProbe}
             />
           </div>
 
@@ -362,6 +386,10 @@ function App() {
               tempEvap={tempEvap}
               srMeasuredTemp={srMeasuredTemp}
               scMeasuredTemp={scMeasuredTemp}
+              srProbePlaced={srProbeEdgeId !== null}
+              scProbePlaced={scProbeEdgeId !== null}
+              selectedPieceId={selectedPieceId}
+              onSelectPiece={(id) => setSelectedPieceId((cur) => (cur === id ? null : id))}
               srAnswer={srAnswer}
               scAnswer={scAnswer}
               onSrAnswerChange={setSrAnswer}

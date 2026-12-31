@@ -6,6 +6,7 @@ import {
   ExpansionValveSvg,
   FilterSvg,
   FluidCylinderSvg,
+  ProbeSvg,
   SightGlassSvg,
   SilencerSvg,
   SuctionFilterSvg,
@@ -25,6 +26,8 @@ export function pieceIcon(piece: ToolboxPiece) {
     case 'tubo-hp': return <TubePieceSvg kind="tubo-hp" diametro={piece.diametro!} />;
     case 'tubo-bp': return <TubePieceSvg kind="tubo-bp" diametro={piece.diametro!} />;
     case 'fluido': return <FluidCylinderSvg fluido={piece.fluido!} />;
+    case 'sonda-hp': return <ProbeSvg kind="sonda-hp" />;
+    case 'sonda-bp': return <ProbeSvg kind="sonda-bp" />;
   }
 }
 

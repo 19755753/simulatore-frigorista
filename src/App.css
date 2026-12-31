@@ -387,6 +387,41 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
+/* Slot di aggancio sonda SR/SC sulle tubazioni */
+.probe-slot {
+  position: absolute;
+  z-index: 6;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px dashed var(--copper);
+  background: rgba(201, 121, 63, 0.12);
+  cursor: pointer;
+  animation: probe-slot-pulse 1.8s ease-in-out infinite;
+}
+.probe-slot:hover {
+  background: rgba(201, 121, 63, 0.28);
+}
+@keyframes probe-slot-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 121, 63, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(201, 121, 63, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .probe-slot { animation: none; }
+}
+.probe-reject-msg {
+  background: var(--err-red);
+  max-width: 240px;
+}
+.probe-marker {
+  position: absolute;
+  z-index: 6;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
 /* Aux slots (tube diameter / fluid) — compact fixed-size drop targets */
 .aux-slots-row {
   display: flex;
@@ -716,6 +751,25 @@
 .exercise-chip-bp {
   border-color: var(--bp-blue);
   color: #b9d3f5;
+}
+
+.probe-prompt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--graphite-1);
+  border: 1px dashed var(--copper-dark);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+.probe-drag-piece {
+  cursor: grab;
+  flex: none;
+}
+.probe-prompt-text {
+  margin: 0;
+  font-size: 12px;
 }
 
 .exercise-input-row {

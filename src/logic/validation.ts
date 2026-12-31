@@ -73,6 +73,31 @@ export interface DidacticMessage {
   whatToDo: string;
 }
 
+/** Punto corretto (nodo "from" del tratto) su cui agganciare ciascuna sonda di temperatura. */
+const PROBE_CORRECT_FROM: Record<'sonda-hp' | 'sonda-bp', ComponentKind> = {
+  'sonda-hp': 'condensatore',
+  'sonda-bp': 'evaporatore',
+};
+
+export function canAttachProbe(pieceKind: 'sonda-hp' | 'sonda-bp', edgeFromKind: ComponentKind): DropCheck {
+  const correctFrom = PROBE_CORRECT_FROM[pieceKind];
+  if (edgeFromKind === correctFrom) return { ok: true };
+  if (pieceKind === 'sonda-hp') {
+    return {
+      ok: false,
+      message:
+        `Qui non è il punto giusto per il SR: la sonda liquido va sul tratto di tubo che esce da "${labelOf('condensatore')}", ` +
+        'perché il sottoraffreddamento si misura sul liquido appena uscito dal condensatore, prima che perda altro calore nei tubi successivi.',
+    };
+  }
+  return {
+    ok: false,
+    message:
+      `Qui non è il punto giusto per il SC: il bulbo va sul tratto di tubo che esce da "${labelOf('evaporatore')}", ` +
+      'perché il surriscaldamento si misura sul gas di aspirazione appena uscito dall\'evaporatore, prima che si scaldi ulteriormente lungo la linea.',
+  };
+}
+
 export type EdgeStatus = 'correct-hp' | 'correct-bp' | 'wrong' | 'pending';
 
 export interface EdgeEvaluation {

@@ -3,6 +3,7 @@ import { ORDERED_KINDS, type ComponentKind, type ToolboxPiece } from '../data/co
 import { DIAMETER_STROKE } from '../data/plantTypes';
 import type { CanvasNode, DropCheck, EdgeEvaluation, PlacedNodes } from '../logic/validation';
 import { pieceIcon } from './Toolbox';
+import { ProbeMarkerSvg } from './pieces';
 
 export const NODE_W = 150;
 export const NODE_H = 100;
@@ -43,6 +44,15 @@ function elbowMidpoint(x1: number, y1: number, x2: number, y2: number) {
   return { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
 }
 
+/**
+ * Punto di aggancio sonda: vicino al centro del gomito (come il pulsante di rimozione tubo,
+ * che sta sempre in uno spazio libero fra i componenti) ma spostato di lato per non sovrapporsi
+ * a quel pulsante.
+ */
+function probeAnchor(x1: number, y1: number, x2: number, y2: number) {
+  return { x: (x1 + x2) / 2 - 20, y: (y1 + y2) / 2 };
+}
+
 interface DragState {
   kind: ComponentKind;
   startPointerX: number;
@@ -69,6 +79,11 @@ interface RejectInfo {
   message: string;
 }
 
+interface ProbeRejectInfo {
+  edgeId: string;
+  message: string;
+}
+
 interface CircuitCanvasProps {
   nodes: PlacedNodes;
   edgeEvaluations: EdgeEvaluation[];
@@ -85,12 +100,17 @@ interface CircuitCanvasProps {
   onRemoveEdge: (id: string) => void;
   onAttachTube: (nodeKind: ComponentKind, pieceId: string) => DropCheck;
   onPlacedSuccess: () => void;
+  probeExerciseActive?: boolean;
+  srProbeEdgeId?: string | null;
+  scProbeEdgeId?: string | null;
+  onAttachProbe?: (pieceKind: 'sonda-hp' | 'sonda-bp', edgeId: string, edgeFromKind: ComponentKind) => DropCheck;
 }
 
 export function CircuitCanvas({
   nodes, edgeEvaluations, activeEdgeIds, simulationRunning, flowOk, allPieces,
   selectedPiece, onPlaceNode, onMoveNode, onRemoveNode,
   onAddEdge, onCompleteEdge, onRemoveEdge, onAttachTube, onPlacedSuccess,
+  probeExerciseActive, srProbeEdgeId, scProbeEdgeId, onAttachProbe,
 }: CircuitCanvasProps) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
@@ -101,6 +121,8 @@ export function CircuitCanvas({
   const [loosePositions, setLoosePositions] = useState<Record<string, { x: number; y: number }>>({});
   const [rejectInfo, setRejectInfo] = useState<RejectInfo | null>(null);
   const rejectTimeoutRef = useRef<number | null>(null);
+  const [probeRejectInfo, setProbeRejectInfo] = useState<ProbeRejectInfo | null>(null);
+  const probeRejectTimeoutRef = useRef<number | null>(null);
 
   const nodeList = Object.values(nodes).filter(Boolean) as CanvasNode[];
 
@@ -115,6 +137,19 @@ export function CircuitCanvas({
     if (rejectTimeoutRef.current) window.clearTimeout(rejectTimeoutRef.current);
     setRejectInfo({ kind, message });
     rejectTimeoutRef.current = window.setTimeout(() => setRejectInfo(null), 4200);
+  }
+
+  function showProbeReject(edgeId: string, message: string) {
+    if (probeRejectTimeoutRef.current) window.clearTimeout(probeRejectTimeoutRef.current);
+    setProbeRejectInfo({ edgeId, message });
+    probeRejectTimeoutRef.current = window.setTimeout(() => setProbeRejectInfo(null), 5200);
+  }
+
+  function attemptAttachProbe(pieceId: string, edgeId: string, edgeFromKind: ComponentKind) {
+    const piece = allPieces.find((p) => p.id === pieceId);
+    if (!piece || (piece.kind !== 'sonda-hp' && piece.kind !== 'sonda-bp') || !onAttachProbe) return;
+    const result = onAttachProbe(piece.kind, edgeId, edgeFromKind);
+    if (!result.ok) showProbeReject(edgeId, result.message ?? 'Punto non corretto per questa sonda.');
   }
 
   // Il drag&drop nativo dalla cassetta attrezzi scorre automaticamente il canvas vicino ai bordi;
@@ -265,6 +300,7 @@ export function CircuitCanvas({
   function handleCanvasClick(e: React.MouseEvent) {
     if (!selectedPiece) return;
     if (selectedPiece.kind === 'tubo-hp' || selectedPiece.kind === 'tubo-bp' || selectedPiece.kind === 'fluido') return;
+    if (selectedPiece.kind === 'sonda-hp' || selectedPiece.kind === 'sonda-bp') return;
     if (e.target !== canvasRef.current && !(e.target as HTMLElement).classList.contains('canvas-grid')) return;
     const p = toCanvasPoint(e.clientX, e.clientY);
     const { x, y } = clampNodePos(p.x - NODE_W / 2, p.y - NODE_H / 2);
@@ -293,6 +329,7 @@ export function CircuitCanvas({
       return;
     }
     if (piece.kind === 'fluido') return;
+    if (piece.kind === 'sonda-hp' || piece.kind === 'sonda-bp') return;
     const { x, y } = clampNodePos(p.x - NODE_W / 2, p.y - NODE_H / 2);
     onPlaceNode(pieceId, x, y);
   }
@@ -462,6 +499,58 @@ export function CircuitCanvas({
           >
             ×
           </button>
+        );
+      })}
+
+      {probeExerciseActive && edgeEvaluations.map((ev) => {
+        if (ev.status === 'pending') return null;
+        const fromNode = nodes[ev.edge.from];
+        const toNode = ev.edge.to ? nodes[ev.edge.to] : null;
+        if (!fromNode || !toNode) return null;
+        const p1 = portPoint(fromNode);
+        const p2 = inPoint(toNode);
+        const anchor = probeAnchor(p1.x, p1.y, p2.x, p2.y);
+        const heldProbe: 'sonda-hp' | 'sonda-bp' | null =
+          ev.edge.id === srProbeEdgeId ? 'sonda-hp' : ev.edge.id === scProbeEdgeId ? 'sonda-bp' : null;
+
+        if (heldProbe) {
+          return (
+            <div
+              key={`probe-${ev.edge.id}`}
+              className="probe-marker"
+              style={{ left: anchor.x - 15, top: anchor.y - 15 }}
+              title={heldProbe === 'sonda-hp' ? 'Sonda SR agganciata qui' : 'Sonda SC agganciata qui'}
+            >
+              <ProbeMarkerSvg kind={heldProbe} />
+            </div>
+          );
+        }
+
+        return (
+          <div
+            key={`probe-slot-${ev.edge.id}`}
+            className="probe-slot"
+            style={{ left: anchor.x - 14, top: anchor.y - 14 }}
+            onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onDrop={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const pieceId = e.dataTransfer.getData('text/piece-id');
+              if (pieceId) attemptAttachProbe(pieceId, ev.edge.id, ev.edge.from);
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (selectedPiece && (selectedPiece.kind === 'sonda-hp' || selectedPiece.kind === 'sonda-bp')) {
+                attemptAttachProbe(selectedPiece.id, ev.edge.id, ev.edge.from);
+                onPlacedSuccess();
+              }
+            }}
+            title="Punto di aggancio sonda: trascina qui la sonda giusta, oppure selezionala e clicca qui"
+          >
+            {probeRejectInfo?.edgeId === ev.edge.id && (
+              <div className="node-reject-msg probe-reject-msg">{probeRejectInfo.message}</div>
+            )}
+          </div>
         );
       })}
 
