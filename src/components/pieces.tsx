@@ -218,7 +218,7 @@ const VALVE_STEM_LENGTH: Record<ValvePosition, number> = {
 export function ServiceValveSvg({ position }: { position: ValvePosition }) {
   const stemLen = VALVE_STEM_LENGTH[position];
 
-  function row(y: number, color: string, label: string, key: string) {
+  function row(y: number, color: string, label: string, sublabel: string, key: string, hasPort: boolean) {
     return (
       <g key={key} transform={`translate(54 ${y})`}>
         {/* verso l'unità esterna */}
@@ -227,19 +227,24 @@ export function ServiceValveSvg({ position }: { position: ValvePosition }) {
         <rect x="46" y="-16" width="94" height="32" rx="9" fill={GRAPHITE} stroke={METAL} strokeWidth="2" />
         {/* verso l'unità interna */}
         <line x1="140" y1="0" x2="182" y2="0" stroke={color} strokeWidth="7" strokeLinecap="round" />
-        {/* presa di servizio con tappo colorato */}
-        <line x1="93" y1="-16" x2="93" y2="-28" stroke={METAL} strokeWidth="4" />
-        <circle cx="93" cy="-32" r="7" fill={color} stroke={METAL_DARK} strokeWidth="1.5" />
+        {hasPort && (
+          <>
+            {/* presa di servizio a T, con tappo colorato */}
+            <line x1="93" y1="-16" x2="93" y2="-28" stroke={METAL} strokeWidth="4" />
+            <circle cx="93" cy="-32" r="7" fill={color} stroke={METAL_DARK} strokeWidth="1.5" />
+          </>
+        )}
         {/* stelo di manovra (tige de commande), lunghezza = posizione */}
         <line x1="68" y1="16" x2="68" y2={16 + stemLen} stroke={METAL_DARK} strokeWidth="5" strokeLinecap="round" />
         <circle cx="68" cy={16 + stemLen + 6} r="6" fill={COPPER} stroke={METAL_DARK} strokeWidth="1.5" />
-        <text x="196" y="4" fontSize="12" fontWeight="700" fill={METAL} textAnchor="start">{label}</text>
+        <text x="196" y="2" fontSize="12" fontWeight="700" fill={METAL} textAnchor="start">{label}</text>
+        <text x="196" y="15" fontSize="8.5" fill={METAL_DARK} textAnchor="start">{sublabel}</text>
       </g>
     );
   }
 
   return (
-    <svg viewBox="0 0 330 230" className="piece-svg" role="img" aria-label={`Unità esterna: valvole di servizio HP e BP, posizione ${position}`}>
+    <svg viewBox="0 0 330 230" className="piece-svg" role="img" aria-label={`Unità esterna: valvola HP passante e valvola BP con presa di servizio, posizione ${position}`}>
       {/* fianco dell'unità esterna da cui escono le due valvole, come su un climatizzatore reale */}
       <rect x="0" y="6" width="54" height="218" rx="6" fill={GRAPHITE} stroke={METAL} strokeWidth="2" />
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -251,8 +256,8 @@ export function ServiceValveSvg({ position }: { position: ValvePosition }) {
         UNITÀ ESTERNA
       </text>
 
-      {row(70, HP_RED, 'Valvola HP', 'hp')}
-      {row(170, BP_BLUE, 'Valvola BP', 'bp')}
+      {row(70, HP_RED, 'Valvola HP', 'passante, nessuna presa', 'hp', false)}
+      {row(170, BP_BLUE, 'Valvola BP', 'presa di servizio', 'bp', true)}
     </svg>
   );
 }

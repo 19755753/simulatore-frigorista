@@ -20,8 +20,11 @@ export interface ValveScenario {
   requiresCylinder?: boolean;
 }
 
-/** Pezzi trascinabili dell'esercizio valvole: manometri e bombola di carica, non fanno parte del circuito. */
-export type ValvePartKind = 'manometro-hp' | 'manometro-bp' | 'bombola-carica';
+/**
+ * Pezzi trascinabili dell'esercizio valvole: manometro e bombola di carica, non fanno parte del circuito.
+ * Niente manometro HP: su questa valvola (passante, senza presa) non c'è fisicamente dove collegarlo.
+ */
+export type ValvePartKind = 'manometro-bp' | 'bombola-carica';
 
 export interface ValvePart {
   id: ValvePartKind;
@@ -29,13 +32,6 @@ export interface ValvePart {
   label: string;
   descrizioneBreve: string;
 }
-
-export const MANOMETRO_HP_PART: ValvePart = {
-  id: 'manometro-hp',
-  kind: 'manometro-hp',
-  label: 'Manometro HP',
-  descrizioneBreve: 'Trascinalo sulla presa di servizio della valvola HP (tappo rosso).',
-};
 
 export const MANOMETRO_BP_PART: ValvePart = {
   id: 'manometro-bp',

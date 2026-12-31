@@ -5,7 +5,6 @@ import { BombolaCaricaSvg, ServiceValveSvg } from './pieces';
 import {
   BOMBOLA_CARICA_PART,
   MANOMETRO_BP_PART,
-  MANOMETRO_HP_PART,
   VALVE_POSITION_LABEL,
   type ValvePart,
   type ValvePartKind,
@@ -20,13 +19,11 @@ interface ExerciseValveProps {
   checkedPosition: ValvePosition | null;
   onCheck: () => void;
   onRegenerate: () => void;
-  hpBar: number | null;
   bpBar: number | null;
   simulationRunning: boolean;
-  hpGaugeAttached: boolean;
   bpGaugeAttached: boolean;
   cylinderAttached: boolean;
-  onAttachPart: (partKind: ValvePartKind, targetValve: 'hp' | 'bp') => DropCheck;
+  onAttachPart: (partKind: ValvePartKind) => DropCheck;
 }
 
 const POSITIONS: ValvePosition[] = ['avanti', 'intermedia', 'indietro'];
@@ -44,7 +41,6 @@ function ValvePartPiece({ part, selected, onSelect }: { part: ValvePart; selecte
       onClick={onSelect}
       title={part.descrizioneBreve}
     >
-      {part.kind === 'manometro-hp' && <Gauge kind="HP" valueBar={null} maxBar={60} active={false} />}
       {part.kind === 'manometro-bp' && <Gauge kind="BP" valueBar={null} maxBar={40} active={false} />}
       {part.kind === 'bombola-carica' && <BombolaCaricaSvg />}
       <span className="toolbox-piece-label">{part.label}</span>
@@ -54,14 +50,13 @@ function ValvePartPiece({ part, selected, onSelect }: { part: ValvePart; selecte
 
 interface ValveSlotProps {
   label: string;
-  targetValve: 'hp' | 'bp';
   selectedPart: ValvePart | null;
-  onDropPart: (partKind: ValvePartKind, targetValve: 'hp' | 'bp') => void;
+  onDropPart: (partKind: ValvePartKind) => void;
   onSelectConsumed: () => void;
   children?: React.ReactNode;
 }
 
-function ValveSlot({ label, targetValve, selectedPart, onDropPart, onSelectConsumed, children }: ValveSlotProps) {
+function ValveSlot({ label, selectedPart, onDropPart, onSelectConsumed, children }: ValveSlotProps) {
   return (
     <div
       className="valve-slot"
@@ -69,11 +64,11 @@ function ValveSlot({ label, targetValve, selectedPart, onDropPart, onSelectConsu
       onDrop={(e) => {
         e.preventDefault();
         const partKind = e.dataTransfer.getData(PART_DATA_KEY) as ValvePartKind;
-        if (partKind) onDropPart(partKind, targetValve);
+        if (partKind) onDropPart(partKind);
       }}
       onClick={() => {
         if (selectedPart) {
-          onDropPart(selectedPart.kind, targetValve);
+          onDropPart(selectedPart.kind);
           onSelectConsumed();
         }
       }}
@@ -86,7 +81,7 @@ function ValveSlot({ label, targetValve, selectedPart, onDropPart, onSelectConsu
 
 export function ExerciseValve({
   scenario, position, onSelectPosition, checkedPosition, onCheck, onRegenerate,
-  hpBar, bpBar, simulationRunning, hpGaugeAttached, bpGaugeAttached, cylinderAttached, onAttachPart,
+  bpBar, simulationRunning, bpGaugeAttached, cylinderAttached, onAttachPart,
 }: ExerciseValveProps) {
   const [selectedPartId, setSelectedPartId] = useState<string | null>(null);
   const [rejectMsg, setRejectMsg] = useState<string | null>(null);
@@ -94,15 +89,14 @@ export function ExerciseValve({
   const isCorrect = checkedPosition !== null && checkedPosition === scenario.posizioneCorretta;
   const resultText = checkedPosition !== null ? scenario.spiegazioni[checkedPosition] : null;
   const needsCylinder = scenario.requiresCylinder === true;
-  const readyToVerify = hpGaugeAttached && bpGaugeAttached && (!needsCylinder || cylinderAttached);
+  const readyToVerify = bpGaugeAttached && (!needsCylinder || cylinderAttached);
   const selectedPart =
-    selectedPartId === MANOMETRO_HP_PART.id ? MANOMETRO_HP_PART
-    : selectedPartId === MANOMETRO_BP_PART.id ? MANOMETRO_BP_PART
+    selectedPartId === MANOMETRO_BP_PART.id ? MANOMETRO_BP_PART
     : selectedPartId === BOMBOLA_CARICA_PART.id ? BOMBOLA_CARICA_PART
     : null;
 
-  function handleDropPart(partKind: ValvePartKind, targetValve: 'hp' | 'bp') {
-    const result = onAttachPart(partKind, targetValve);
+  function handleDropPart(partKind: ValvePartKind) {
+    const result = onAttachPart(partKind);
     if (!result.ok) {
       setRejectMsg(result.message ?? 'Collegamento non valido.');
       window.setTimeout(() => setRejectMsg(null), 5200);
@@ -120,24 +114,19 @@ export function ExerciseValve({
         </button>
       </div>
       <p className="panel-hint">
-        Le due valvole di servizio (tappo rosso su HP, tappo blu su BP) sono sul fianco dell’unità esterna,
-        proprio come su un climatizzatore reale. Prima collega i due manometri alla presa giusta (trascinali,
-        oppure selezionali e tocca la valvola), poi leggi lo scenario, scegli la posizione corretta e verifica.
+        Sul fianco dell’unità esterna, come su un climatizzatore reale, la valvola HP (tappo rosso) è solo un
+        passante ingresso/uscita, senza presa: non c’è modo di collegarci nulla. Solo la valvola BP (tappo blu) ha
+        la presa di servizio a T, usata sia per leggere la pressione sia per caricare il gas. Collega il manometro
+        alla presa (trascinalo, oppure selezionalo e tocca la valvola), poi leggi lo scenario, scegli la posizione
+        corretta e verifica.
       </p>
 
       <div className="exercise-card">
         <h3 className="exercise-card-title">Scenario</h3>
         <p className="valve-scenario-text">{scenario.situazione}</p>
 
-        {!hpGaugeAttached || !bpGaugeAttached || (needsCylinder && !cylinderAttached) ? (
+        {!bpGaugeAttached || (needsCylinder && !cylinderAttached) ? (
           <div className="valve-parts-tray">
-            {!hpGaugeAttached && (
-              <ValvePartPiece
-                part={MANOMETRO_HP_PART}
-                selected={selectedPartId === MANOMETRO_HP_PART.id}
-                onSelect={() => setSelectedPartId((cur) => (cur === MANOMETRO_HP_PART.id ? null : MANOMETRO_HP_PART.id))}
-              />
-            )}
             {!bpGaugeAttached && (
               <ValvePartPiece
                 part={MANOMETRO_BP_PART}
@@ -161,17 +150,7 @@ export function ExerciseValve({
           </div>
           <div className="valve-attach-col">
             <ValveSlot
-              label="Presa HP"
-              targetValve="hp"
-              selectedPart={selectedPart}
-              onDropPart={handleDropPart}
-              onSelectConsumed={() => setSelectedPartId(null)}
-            >
-              {hpGaugeAttached && <Gauge kind="HP" valueBar={hpBar} maxBar={60} active={hpBar !== null} running={simulationRunning} />}
-            </ValveSlot>
-            <ValveSlot
-              label="Presa BP"
-              targetValve="bp"
+              label="Presa di servizio (BP)"
               selectedPart={selectedPart}
               onDropPart={handleDropPart}
               onSelectConsumed={() => setSelectedPartId(null)}
@@ -186,8 +165,8 @@ export function ExerciseValve({
         {!readyToVerify && (
           <p className="panel-hint panel-hint-muted">
             {needsCylinder
-              ? 'Collega entrambi i manometri e la bombola di carica prima di scegliere la posizione.'
-              : 'Collega entrambi i manometri alle valvole prima di scegliere la posizione.'}
+              ? 'Collega il manometro e la bombola di carica alla presa BP prima di scegliere la posizione.'
+              : 'Collega il manometro alla presa BP prima di scegliere la posizione.'}
           </p>
         )}
 

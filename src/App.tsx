@@ -68,7 +68,6 @@ function App() {
   const [valveScenarioIndex, setValveScenarioIndex] = useState(() => randomValveScenarioIndex());
   const [valvePosition, setValvePosition] = useState<ValvePosition | null>(null);
   const [valveCheckedPosition, setValveCheckedPosition] = useState<ValvePosition | null>(null);
-  const [hpGaugeAttached, setHpGaugeAttached] = useState(false);
   const [bpGaugeAttached, setBpGaugeAttached] = useState(false);
   const [cylinderAttached, setCylinderAttached] = useState(false);
   const edgeCounter = useRef(0);
@@ -237,11 +236,10 @@ function App() {
     setValveCheckedPosition(valvePosition);
   }
 
-  function handleAttachValvePart(partKind: ValvePartKind, targetValve: 'hp' | 'bp'): DropCheck {
-    const check = canAttachValvePart(partKind, targetValve);
+  function handleAttachValvePart(partKind: ValvePartKind): DropCheck {
+    const check = canAttachValvePart(partKind);
     if (check.ok) {
-      if (partKind === 'manometro-hp') setHpGaugeAttached(true);
-      else if (partKind === 'manometro-bp') setBpGaugeAttached(true);
+      if (partKind === 'manometro-bp') setBpGaugeAttached(true);
       else setCylinderAttached(true);
     }
     return check;
@@ -424,10 +422,8 @@ function App() {
             checkedPosition={valveCheckedPosition}
             onCheck={handleCheckValve}
             onRegenerate={regenerateValveExercise}
-            hpBar={hpBar}
             bpBar={bpBar}
             simulationRunning={simulationRunning}
-            hpGaugeAttached={hpGaugeAttached}
             bpGaugeAttached={bpGaugeAttached}
             cylinderAttached={cylinderAttached}
             onAttachPart={handleAttachValvePart}

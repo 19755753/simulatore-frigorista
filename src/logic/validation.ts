@@ -99,29 +99,13 @@ export function canAttachProbe(pieceKind: 'sonda-hp' | 'sonda-bp', edgeFromKind:
   };
 }
 
-/** Verifica se un pezzo (manometro o bombola di carica) va agganciato alla valvola HP o BP scelta. */
-export function canAttachValvePart(partKind: ValvePartKind, targetValve: 'hp' | 'bp'): DropCheck {
-  if (partKind === 'manometro-hp') {
-    if (targetValve === 'hp') return { ok: true };
-    return {
-      ok: false,
-      message: 'Il manometro HP (tappo rosso) va collegato alla valvola HP, non a questa: scambiare i manometri falserebbe la lettura.',
-    };
-  }
-  if (partKind === 'manometro-bp') {
-    if (targetValve === 'bp') return { ok: true };
-    return {
-      ok: false,
-      message: 'Il manometro BP (tappo blu) va collegato alla valvola BP, non a questa: scambiare i manometri falserebbe la lettura.',
-    };
-  }
-  if (targetValve === 'bp') return { ok: true };
-  return {
-    ok: false,
-    message:
-      'Non caricare mai dal lato HP mentre il compressore gira: rischi di mandare liquido al compressore (colpo di liquido). ' +
-      'Il refrigerante si carica in fase di vapore dalla valvola BP (aspirazione).',
-  };
+/**
+ * Verifica se un pezzo (manometro o bombola di carica) può agganciarsi alla presa di servizio.
+ * C'è una sola presa fisica (sulla valvola BP): la HP è un semplice passante, senza presa, quindi
+ * non esiste un bersaglio alternativo su cui sbagliare ad agganciarsi.
+ */
+export function canAttachValvePart(_partKind: ValvePartKind): DropCheck {
+  return { ok: true };
 }
 
 export type EdgeStatus = 'correct-hp' | 'correct-bp' | 'wrong' | 'pending';
