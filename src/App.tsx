@@ -74,7 +74,7 @@ function App() {
   const edgeCounter = useRef(0);
 
   const toolboxSections: ToolboxSection[] = useMemo(() => {
-    const componenti = toolboxForCompressors(plantType.compressoriDisponibili);
+    const componenti = toolboxForCompressors(plantType.compressoriDisponibili, plantTypeId === 'climatizzatore');
     if (plantType.hasSilenziatoreOpzionale) componenti.push(SILENZIATORE_PIECE);
     componenti.push(FILTRO_ASPIRAZIONE_PIECE);
     return [

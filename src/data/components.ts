@@ -25,6 +25,8 @@ export interface ToolboxPiece {
   fluido?: RefrigerantId;
   label: string;
   descrizioneBreve: string;
+  /** Solo per 'compressore' nel climatizzatore: disegna l'unità esterna realistica invece dell'ovale astratto. */
+  outdoorUnit?: boolean;
 }
 
 /** I 6 componenti del ciclo, nell'ordine fisico corretto di montaggio (ciclico). */
@@ -123,13 +125,16 @@ export const AUX_SLOTS: { id: ComponentKind; label: string; compactLabel: string
   { id: 'fluido', label: 'Fluido frigorigeno', compactLabel: 'Fluido frigorigeno', aiuto: 'Trascina qui la bombola del fluido frigorigeno da caricare nell\'impianto.' },
 ];
 
-export function toolboxForCompressors(compressori: CompressorVariant[]): ToolboxPiece[] {
+export function toolboxForCompressors(compressori: CompressorVariant[], outdoorUnit?: boolean): ToolboxPiece[] {
   const pieces: ToolboxPiece[] = compressori.map((variant) => ({
     id: `compressore-${variant}`,
     kind: 'compressore',
     variant,
-    label: compressorLabel(variant),
-    descrizioneBreve: 'Trascinalo in un punto libero del banco di lavoro.',
+    label: outdoorUnit ? 'Unità esterna (compressore)' : compressorLabel(variant),
+    descrizioneBreve: outdoorUnit
+      ? 'Trascinala in un punto libero del banco di lavoro: è l\'unità esterna con il compressore, come su un climatizzatore reale.'
+      : 'Trascinalo in un punto libero del banco di lavoro.',
+    outdoorUnit,
   }));
 
   pieces.push(

@@ -17,7 +17,31 @@ const HP_RED = '#d64545';
 const BP_BLUE = '#3f7fd6';
 const GREEN_OK = '#4caf6d';
 
-export function CompressorSvg({ variant }: { variant: CompressorVariant }) {
+export function CompressorSvg({ variant, outdoorUnit }: { variant: CompressorVariant; outdoorUnit?: boolean }) {
+  if (outdoorUnit) {
+    return (
+      <svg viewBox="0 0 160 110" className="piece-svg" role="img" aria-label="Unità esterna del climatizzatore, con compressore e valvole di servizio HP/BP">
+        {/* piedini */}
+        <rect x="24" y="96" width="10" height="8" fill={METAL_DARK} />
+        <rect x="126" y="96" width="10" height="8" fill={METAL_DARK} />
+        {/* cassa */}
+        <rect x="14" y="24" width="132" height="72" rx="6" fill={GRAPHITE} stroke={METAL} strokeWidth="2" />
+        {/* griglia ventola */}
+        <circle cx="54" cy="60" r="26" fill={METAL_DARK} stroke={METAL} strokeWidth="1.5" />
+        <circle cx="54" cy="60" r="18" fill="none" stroke={METAL} strokeWidth="1.2" opacity="0.7" />
+        <circle cx="54" cy="60" r="10" fill="none" stroke={METAL} strokeWidth="1.2" opacity="0.7" />
+        <circle cx="54" cy="60" r="3" fill={METAL} />
+        {/* pannello valvole di servizio HP/BP */}
+        <rect x="108" y="34" width="28" height="52" rx="3" fill="#2d343b" stroke={METAL} strokeWidth="1.2" />
+        <circle cx="122" cy="46" r="4" fill={HP_RED} />
+        <circle cx="122" cy="74" r="4" fill={BP_BLUE} />
+        {/* raccordi: aspirazione (blu, sinistra) e mandata (rosso, destra) */}
+        <line x1="14" y1="70" x2="4" y2="70" stroke={BP_BLUE} strokeWidth="6" strokeLinecap="round" />
+        <line x1="146" y1="46" x2="156" y2="40" stroke={HP_RED} strokeWidth="4" strokeLinecap="round" />
+        <text x="80" y="112" textAnchor="middle" className="piece-label">Unità esterna</text>
+      </svg>
+    );
+  }
   if (variant === 'semi-hermetique') {
     return (
       <svg viewBox="0 0 160 110" className="piece-svg" role="img" aria-label="Compressore a pistone semi-hermétique">

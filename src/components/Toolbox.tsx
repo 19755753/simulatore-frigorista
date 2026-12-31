@@ -15,7 +15,7 @@ import {
 
 export function pieceIcon(piece: ToolboxPiece) {
   switch (piece.kind) {
-    case 'compressore': return <CompressorSvg variant={piece.variant!} />;
+    case 'compressore': return <CompressorSvg variant={piece.variant!} outdoorUnit={piece.outdoorUnit} />;
     case 'condensatore': return <CondenserSvg />;
     case 'filtro': return <FilterSvg />;
     case 'voyant': return <SightGlassSvg />;
