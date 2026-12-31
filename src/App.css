@@ -689,6 +689,11 @@
   font-weight: 700;
   color: var(--text);
 }
+.exercise-reference-hint {
+  margin: -4px 0 12px;
+  font-size: 12px;
+  color: var(--copper);
+}
 .exercise-readouts {
   display: flex;
   gap: 8px;

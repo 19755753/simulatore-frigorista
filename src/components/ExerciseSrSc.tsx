@@ -78,6 +78,7 @@ export function ExerciseSrSc({
       <div className="exercise-cards">
         <div className="exercise-card">
           <h3 className="exercise-card-title">Sottoraffreddamento (SR)</h3>
+          <p className="exercise-reference-hint">Valore di riferimento tipico: <strong>4–7 °C</strong></p>
           <div className="exercise-readouts">
             <span className="exercise-chip exercise-chip-hp">HP: {hpBar.toFixed(1)} bar</span>
             <span className="exercise-chip">Uscita condensatore: {srMeasuredTemp.toFixed(1)} °C</span>
@@ -100,6 +101,7 @@ export function ExerciseSrSc({
 
         <div className="exercise-card">
           <h3 className="exercise-card-title">Surriscaldamento (SC)</h3>
+          <p className="exercise-reference-hint">Valore di riferimento tipico: <strong>5–8 °C</strong></p>
           <div className="exercise-readouts">
             <span className="exercise-chip exercise-chip-bp">BP: {bpBar.toFixed(1)} bar</span>
             <span className="exercise-chip">Temperatura al bulbo: {scMeasuredTemp.toFixed(1)} °C</span>
@@ -120,6 +122,12 @@ export function ExerciseSrSc({
           <ScResultBanner result={scResult} tempEvap={tempEvap} scMeasuredTemp={scMeasuredTemp} />
         </div>
       </div>
+
+      <p className="panel-hint panel-hint-muted" style={{ marginTop: 12 }}>
+        I range sopra sono indicativi per un impianto standard ben caricato (variano con condizioni
+        ambientali, lunghezza tubazioni e tipo di valvola): SR basso + SC alto insieme è un classico
+        segno di sottocarica; SR alto + SC basso insieme è un classico segno di sovraccarica.
+      </p>
     </div>
   );
 }
