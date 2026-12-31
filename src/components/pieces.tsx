@@ -196,7 +196,7 @@ export function ServiceValveSvg({ position }: { position: ValvePosition }) {
 
   function row(y: number, color: string, label: string, key: string) {
     return (
-      <g key={key} transform={`translate(0 ${y})`}>
+      <g key={key} transform={`translate(54 ${y})`}>
         {/* verso l'unità esterna */}
         <line x1="4" y1="0" x2="46" y2="0" stroke={color} strokeWidth="7" strokeLinecap="round" />
         {/* corpo valvola */}
@@ -215,9 +215,35 @@ export function ServiceValveSvg({ position }: { position: ValvePosition }) {
   }
 
   return (
-    <svg viewBox="0 0 300 210" className="piece-svg" role="img" aria-label={`Valvole di servizio HP e BP, posizione ${position}`}>
-      {row(60, HP_RED, 'Valvola HP', 'hp')}
-      {row(160, BP_BLUE, 'Valvola BP', 'bp')}
+    <svg viewBox="0 0 330 230" className="piece-svg" role="img" aria-label={`Unità esterna: valvole di servizio HP e BP, posizione ${position}`}>
+      {/* fianco dell'unità esterna da cui escono le due valvole, come su un climatizzatore reale */}
+      <rect x="0" y="6" width="54" height="218" rx="6" fill={GRAPHITE} stroke={METAL} strokeWidth="2" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <line key={i} x1="10" y1={76 + i * 12} x2="44" y2={76 + i * 12} stroke={METAL_DARK} strokeWidth="2" opacity="0.5" />
+      ))}
+      <circle cx="27" cy="22" r="3" fill={METAL_DARK} />
+      <circle cx="27" cy="214" r="3" fill={METAL_DARK} />
+      <text x="27" y="200" textAnchor="middle" fontSize="7" fill={METAL} fontWeight="700" transform="rotate(-90 27 200)">
+        UNITÀ ESTERNA
+      </text>
+
+      {row(70, HP_RED, 'Valvola HP', 'hp')}
+      {row(170, BP_BLUE, 'Valvola BP', 'bp')}
+    </svg>
+  );
+}
+
+export function BombolaCaricaSvg() {
+  return (
+    <svg viewBox="0 0 160 110" className="piece-svg" role="img" aria-label="Bombola di carica">
+      <path d="M64 26 h32 v-10 h-32 z" fill={METAL_DARK} />
+      <rect x="52" y="26" width="56" height="72" rx="10" fill={GRAPHITE} stroke={METAL} strokeWidth="2" />
+      <rect x="52" y="46" width="56" height="20" fill={COPPER} opacity="0.85" />
+      <text x="80" y="60" textAnchor="middle" fontSize="9" fontWeight="700" fill="#14181b">CARICA</text>
+      <circle cx="80" cy="20" r="5" fill={METAL} />
+      {/* flessibile verso il raccordo */}
+      <path d="M58 98 C 50 106, 42 106, 34 100" fill="none" stroke={METAL_DARK} strokeWidth="4" strokeLinecap="round" />
+      <text x="80" y="108" textAnchor="middle" className="piece-label">Bombola di carica</text>
     </svg>
   );
 }

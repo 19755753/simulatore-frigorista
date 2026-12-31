@@ -10,6 +10,7 @@ import {
 } from '../data/components';
 import { diameterGuideFor, type PowerCategory, type TubeDiameter } from '../data/plantTypes';
 import type { RefrigerantId } from '../data/refrigerants';
+import type { ValvePartKind } from '../data/serviceValveScenarios';
 
 export interface CanvasNode {
   kind: ComponentKind;
@@ -95,6 +96,31 @@ export function canAttachProbe(pieceKind: 'sonda-hp' | 'sonda-bp', edgeFromKind:
     message:
       `Qui non è il punto giusto per il SC: il bulbo va sul tratto di tubo che esce da "${labelOf('evaporatore')}", ` +
       'perché il surriscaldamento si misura sul gas di aspirazione appena uscito dall\'evaporatore, prima che si scaldi ulteriormente lungo la linea.',
+  };
+}
+
+/** Verifica se un pezzo (manometro o bombola di carica) va agganciato alla valvola HP o BP scelta. */
+export function canAttachValvePart(partKind: ValvePartKind, targetValve: 'hp' | 'bp'): DropCheck {
+  if (partKind === 'manometro-hp') {
+    if (targetValve === 'hp') return { ok: true };
+    return {
+      ok: false,
+      message: 'Il manometro HP (tappo rosso) va collegato alla valvola HP, non a questa: scambiare i manometri falserebbe la lettura.',
+    };
+  }
+  if (partKind === 'manometro-bp') {
+    if (targetValve === 'bp') return { ok: true };
+    return {
+      ok: false,
+      message: 'Il manometro BP (tappo blu) va collegato alla valvola BP, non a questa: scambiare i manometri falserebbe la lettura.',
+    };
+  }
+  if (targetValve === 'bp') return { ok: true };
+  return {
+    ok: false,
+    message:
+      'Non caricare mai dal lato HP mentre il compressore gira: rischi di mandare liquido al compressore (colpo di liquido). ' +
+      'Il refrigerante si carica in fase di vapore dalla valvola BP (aspirazione).',
   };
 }
 

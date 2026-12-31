@@ -882,6 +882,82 @@
   color: #221202;
 }
 
+.valve-parts-tray {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.valve-part-piece {
+  width: auto;
+  min-width: 112px;
+}
+.valve-unit-row {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.valve-attach-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 10px;
+  min-width: 140px;
+}
+.valve-slot {
+  background: var(--graphite-1);
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 86px;
+  transition: border-color 0.15s;
+}
+.valve-slot:hover {
+  border-color: var(--copper);
+}
+.valve-slot-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.valve-slot-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.valve-slot-placeholder {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.valve-slot-extra {
+  width: 46px;
+}
+.valve-slot-extra svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.valve-reject-msg {
+  background: var(--err-red);
+  color: #2a0808;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin: 10px 0 0;
+}
+
 /* Legend */
 .legend {
   background: var(--graphite-1);

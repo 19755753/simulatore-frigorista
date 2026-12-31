@@ -21,10 +21,11 @@ import {
 } from './data/components';
 import { COMPRESSOR_POWER, PLANT_TYPES, diameterGuideFor, type PlantTypeId } from './data/plantTypes';
 import { TEMP_RANGE, saturationBarAssoluti } from './data/refrigerants';
-import { VALVE_SCENARIOS, randomValveScenarioIndex, type ValvePosition } from './data/serviceValveScenarios';
+import { VALVE_SCENARIOS, randomValveScenarioIndex, type ValvePartKind, type ValvePosition } from './data/serviceValveScenarios';
 import {
   canAttachProbe,
   canAttachTube,
+  canAttachValvePart,
   canPlaceAux,
   selectedFluid,
   validateCircuit,
@@ -67,6 +68,9 @@ function App() {
   const [valveScenarioIndex, setValveScenarioIndex] = useState(() => randomValveScenarioIndex());
   const [valvePosition, setValvePosition] = useState<ValvePosition | null>(null);
   const [valveCheckedPosition, setValveCheckedPosition] = useState<ValvePosition | null>(null);
+  const [hpGaugeAttached, setHpGaugeAttached] = useState(false);
+  const [bpGaugeAttached, setBpGaugeAttached] = useState(false);
+  const [cylinderAttached, setCylinderAttached] = useState(false);
   const edgeCounter = useRef(0);
 
   const toolboxSections: ToolboxSection[] = useMemo(() => {
@@ -225,11 +229,22 @@ function App() {
     setValveScenarioIndex((cur) => randomValveScenarioIndex(cur));
     setValvePosition(null);
     setValveCheckedPosition(null);
+    setCylinderAttached(false);
   }
 
   function handleCheckValve() {
     if (valvePosition === null) return;
     setValveCheckedPosition(valvePosition);
+  }
+
+  function handleAttachValvePart(partKind: ValvePartKind, targetValve: 'hp' | 'bp'): DropCheck {
+    const check = canAttachValvePart(partKind, targetValve);
+    if (check.ok) {
+      if (partKind === 'manometro-hp') setHpGaugeAttached(true);
+      else if (partKind === 'manometro-bp') setBpGaugeAttached(true);
+      else setCylinderAttached(true);
+    }
+    return check;
   }
 
   const fluid = selectedFluid(auxPlaced);
@@ -409,6 +424,13 @@ function App() {
             checkedPosition={valveCheckedPosition}
             onCheck={handleCheckValve}
             onRegenerate={regenerateValveExercise}
+            hpBar={hpBar}
+            bpBar={bpBar}
+            simulationRunning={simulationRunning}
+            hpGaugeAttached={hpGaugeAttached}
+            bpGaugeAttached={bpGaugeAttached}
+            cylinderAttached={cylinderAttached}
+            onAttachPart={handleAttachValvePart}
           />
 
           <div className="messages-panel">

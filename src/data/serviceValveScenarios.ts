@@ -16,7 +16,40 @@ export interface ValveScenario {
   situazione: string;
   posizioneCorretta: ValvePosition;
   spiegazioni: Record<ValvePosition, string>;
+  /** Scenario di carica: prima di scegliere la posizione, bisogna agganciare la bombola alla presa giusta. */
+  requiresCylinder?: boolean;
 }
+
+/** Pezzi trascinabili dell'esercizio valvole: manometri e bombola di carica, non fanno parte del circuito. */
+export type ValvePartKind = 'manometro-hp' | 'manometro-bp' | 'bombola-carica';
+
+export interface ValvePart {
+  id: ValvePartKind;
+  kind: ValvePartKind;
+  label: string;
+  descrizioneBreve: string;
+}
+
+export const MANOMETRO_HP_PART: ValvePart = {
+  id: 'manometro-hp',
+  kind: 'manometro-hp',
+  label: 'Manometro HP',
+  descrizioneBreve: 'Trascinalo sulla presa di servizio della valvola HP (tappo rosso).',
+};
+
+export const MANOMETRO_BP_PART: ValvePart = {
+  id: 'manometro-bp',
+  kind: 'manometro-bp',
+  label: 'Manometro BP',
+  descrizioneBreve: 'Trascinalo sulla presa di servizio della valvola BP (tappo blu).',
+};
+
+export const BOMBOLA_CARICA_PART: ValvePart = {
+  id: 'bombola-carica',
+  kind: 'bombola-carica',
+  label: 'Bombola di carica',
+  descrizioneBreve: 'Il refrigerante si carica in fase di vapore: collegala alla valvola giusta.',
+};
 
 export const VALVE_SCENARIOS: ValveScenario[] = [
   {
@@ -73,6 +106,21 @@ export const VALVE_SCENARIOS: ValveScenario[] = [
         'Sbagliato: in posizione intermedia il passaggio principale resta aperto. Il refrigerante continuerebbe a circolare liberamente verso le tubazioni invece di concentrarsi nell’unità esterna.',
       indietro:
         'Sbagliato: tutta indietro il passaggio principale è comunque a piena apertura. Il pump-down non isolerebbe nulla: il refrigerante resterebbe distribuito in tutto il circuito.',
+    },
+  },
+  {
+    id: 'carica',
+    requiresCylinder: true,
+    situazione:
+      'L’impianto è sottocarico e il compressore è in funzione: devi aggiungere refrigerante. Hai agganciato la bombola alla presa giusta per caricare in fase di vapore: ora scegli la posizione della valvola che lascia entrare il gas nel circuito senza bloccare il funzionamento normale.',
+    posizioneCorretta: 'intermedia',
+    spiegazioni: {
+      avanti:
+        'Sbagliato: chiuse in avanti isoli completamente l’unità esterna dalle tubazioni. Il gas della bombola non raggiungerebbe mai il circuito in funzione.',
+      intermedia:
+        'Corretto: in posizione intermedia (cracked) il passaggio principale resta aperto e la presa di servizio comunica con il circuito: il gas della bombola entra mentre l’impianto continua a funzionare normalmente.',
+      indietro:
+        'Sbagliato: tutta indietro la presa di servizio è isolata dal circuito. Il gas della bombola non avrebbe nessuna via per entrare nell’impianto.',
     },
   },
 ];
